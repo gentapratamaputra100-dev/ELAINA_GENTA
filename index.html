@@ -192,4 +192,51 @@ applyFilter();
   </div>
 </div>
 
+
+<!-- ANTI_SCREENSHOT_SHIELD -->
+<style>
+  img { -webkit-touch-callout: none !important; -webkit-user-select: none !important; user-select: none !important; pointer-events: auto; }
+  #ss-shield {
+    position: fixed; inset: 0; background: #050508; color: #ff4d6d;
+    display: none; flex-direction: column; align-items: center; justify-content: center;
+    z-index: 999999; font-family: sans-serif; text-align: center; padding: 20px;
+  }
+  #ss-shield.active { display: flex !important; }
+</style>
+<div id="ss-shield">
+  <div style="font-size:48px;margin-bottom:12px;">🚫📸</div>
+  <h2 style="margin:0 0 8px;font-size:20px;">Eits, Mau Ngapain?!</h2>
+  <p style="margin:0;color:#aaa;font-size:14px;">Screenshot & tangkapan layar diblokir di galeri ini.</p>
+</div>
+<script>
+(function(){
+  const shield = document.getElementById("ss-shield");
+  let timer = null;
+  function triggerShield(ms = 1800) {
+    shield.classList.add("active");
+    clearTimeout(timer);
+    timer = setTimeout(() => shield.classList.remove("active"), ms);
+  }
+  window.addEventListener("blur", () => triggerShield(2000));
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) triggerShield(2000);
+  });
+  document.addEventListener("touchstart", (e) => {
+    if (e.touches && e.touches.length >= 3) triggerShield(2200);
+  }, { passive: true });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "PrintScreen" || (e.metaKey && e.shiftKey) || (e.ctrlKey && e.key.toLowerCase() === "s")) {
+      e.preventDefault();
+      triggerShield(2500);
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText("").catch(()=>{});
+      }
+    }
+  });
+  document.addEventListener("dragstart", (e) => {
+    if (e.target && e.target.tagName === "IMG") e.preventDefault();
+  });
+})();
+</script>
+
 </body></html>
