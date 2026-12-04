@@ -36,7 +36,40 @@ h1{font-size:1.45rem;color:var(--accent);margin-bottom:4px;letter-spacing:.5px}
 .shield{position:absolute;inset:0;z-index:10}
 .viewer-controls{margin-top:16px;display:flex;gap:10px;z-index:20}
 .btn{background:#221d36;color:var(--text);border:1px solid var(--border);padding:10px 16px;border-radius:10px;cursor:pointer;font-size:.84rem}
-</style></head><body oncontextmenu="return false;" ondragstart="return false;">
+</style><!-- ELAINA_SMOOTH_FIX -->
+<style>
+  html, body {
+    background-attachment: scroll !important;
+    overscroll-behavior-y: none;
+  }
+  /* Kunci background di layer terpisah agar diam total & tidak tersendat saat scroll */
+  body::before {
+    content: "";
+    position: fixed;
+    top: 0; left: 0;
+    width: 100vw;
+    height: 100lvh;
+    background: url('bg.jpg') center center / cover no-repeat !important;
+    z-index: -1;
+    pointer-events: none;
+    transform: translate3d(0, 0, 0);
+    -webkit-transform: translate3d(0, 0, 0);
+    will-change: transform;
+  }
+  /* Kunci watermark di layer GPU agar anteng & tidak patah-patah */
+  #wm-overlay {
+    position: fixed !important;
+    top: 0 !important; left: 0 !important;
+    width: 100vw !important;
+    height: 100lvh !important;
+    transform: translate3d(0, 0, 0) rotate(-24deg) scale(1.35) !important;
+    -webkit-transform: translate3d(0, 0, 0) rotate(-24deg) scale(1.35) !important;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    will-change: transform;
+  }
+</style>
+</head><body oncontextmenu="return false;" ondragstart="return false;">
 <div class="bg-wallpaper"></div>
 <div class="container">
   <header>
