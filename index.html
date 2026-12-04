@@ -196,6 +196,7 @@ applyFilter();
 
 
 
+
 <!-- ANTI_SCREENSHOT_SHIELD -->
 <style>
   img {
@@ -209,18 +210,27 @@ applyFilter();
     visibility: hidden !important;
   }
   #ss-shield {
-    position: fixed; inset: 0;
+    position: fixed;
+    inset: 0;
+    background-color: #000000 !important;
     background: #000000 !important;
-    color: #ffffff;
-    display: none; flex-direction: column; align-items: center; justify-content: center;
-    z-index: 2147483647; font-family: sans-serif; text-align: center; padding: 24px;
+    border: none !important;
+    color: #ffffff !important;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    z-index: 2147483647;
+    font-family: sans-serif;
+    text-align: center;
+    padding: 24px;
   }
   #ss-shield.active { display: flex !important; }
 </style>
 <div id="ss-shield">
   <div style="font-size:42px;margin-bottom:12px;">🖤📸</div>
-  <h2 style="margin:0 0 6px;font-size:20px;font-weight:600;">jangan di screenshot yaaa</h2>
-  <p style="margin:0;color:#777;font-size:13px;">ketahuan mau nyimpen nih ye~ 😜</p>
+  <h2 style="margin:0 0 6px;font-size:20px;font-weight:600;color:#ffffff;">jangan di screenshot yaaa</h2>
+  <p style="margin:0;color:#888888;font-size:13px;">ketahuan mau nyimpen nih ye~ 😜</p>
 </div>
 <script>
 (function(){
@@ -237,20 +247,12 @@ applyFilter();
     }, ms);
   }
 
-  // Hanya aktif jika 3 jari atau lebih (scroll & pull-to-refresh 1-2 jari aman)
+  // Hanya aktif jika 3 jari atau lebih (scroll & refresh aman 100%)
   document.addEventListener("touchstart", (e) => {
     if (e.touches && e.touches.length >= 3) blackout(2200);
-  }, { capture: true, passive: true });
+  }, { passive: true });
 
-  // Aktif jika sistem Android membajak sentuhan untuk gesture screenshot
-  document.addEventListener("touchcancel", (e) => {
-    if (e.touches && e.touches.length >= 2) blackout(2200);
-  }, true);
-
-  // Aktif saat tombol Volume/Power/Screenshot memicu kehilangan fokus jendela
-  window.addEventListener("blur", () => blackout(2000));
-
-  // Blokir tombol screenshot fisik / keyboard
+  // Blokir tombol screenshot / volume / printscreen
   document.addEventListener("keydown", (e) => {
     const k = e.key.toLowerCase();
     if (
