@@ -197,81 +197,117 @@ applyFilter();
 
 
 
-<!-- ANTI_SCREENSHOT_SHIELD -->
+
+<!-- ELAINA_WATERMARK -->
 <style>
-  img {
-    -webkit-touch-callout: none !important;
-    -webkit-user-select: none !important;
-    user-select: none !important;
-    -webkit-user-drag: none !important;
-  }
-  body.ss-panic img {
-    opacity: 0 !important;
-    visibility: hidden !important;
-  }
-  #ss-shield {
+  #wm-overlay {
     position: fixed;
     inset: 0;
-    background-color: #000000 !important;
-    background: #000000 !important;
-    border: none !important;
-    color: #ffffff !important;
-    display: none;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    z-index: 2147483647;
-    font-family: sans-serif;
-    text-align: center;
-    padding: 24px;
+    pointer-events: none;
+    z-index: 99999;
+    overflow: hidden;
+    opacity: 0.14;
+    display: flex;
+    flex-wrap: wrap;
+    align-content: space-around;
+    justify-content: space-around;
+    transform: rotate(-24deg) scale(1.35);
   }
-  #ss-shield.active { display: flex !important; }
+  #wm-overlay span {
+    font-family: sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    color: #ffffff;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85);
+    padding: 36px 28px;
+    user-select: none;
+    white-space: nowrap;
+  }
 </style>
-<div id="ss-shield">
-  <div style="font-size:42px;margin-bottom:12px;">🖤📸</div>
-  <h2 style="margin:0 0 6px;font-size:20px;font-weight:600;color:#ffffff;">jangan di screenshot yaaa</h2>
-  <p style="margin:0;color:#888888;font-size:13px;">ketahuan mau nyimpen nih ye~ 😜</p>
-</div>
+<div id="wm-overlay" aria-hidden="true"></div>
 <script>
 (function(){
-  const shield = document.getElementById("ss-shield");
-  let timer = null;
+  const wm = document.getElementById("wm-overlay");
+  if (wm) {
+    wm.innerHTML = Array(40).fill("<span>elaina_genta</span>").join("");
+  }
+})();
+</script>
+<!-- ELAINA_BGM -->
+<style>
+  #elaina-bgm-btn {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    z-index: 99998;
+    background: rgba(20, 20, 30, 0.78);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    color: #ffffff;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 999px;
+    padding: 10px 16px;
+    font-family: sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
+    transition: transform 0.2s ease, background 0.2s ease;
+  }
+  #elaina-bgm-btn:active { transform: scale(0.94); }
+  #elaina-bgm-btn.playing {
+    border-color: #c084fc;
+    box-shadow: 0 0 14px rgba(192, 132, 252, 0.45);
+  }
+</style>
+<audio id="elaina-audio" src="elaina_op.mp3" loop preload="auto"></audio>
+<button id="elaina-bgm-btn" type="button" aria-label="Putar Musik">
+  <span id="bgm-icon">🎵</span>
+  <span id="bgm-text">Putar BGM</span>
+</button>
+<script>
+(function(){
+  const audio = document.getElementById("elaina-audio");
+  const btn = document.getElementById("elaina-bgm-btn");
+  const icon = document.getElementById("bgm-icon");
+  const text = document.getElementById("bgm-text");
+  audio.volume = 0.55;
 
-  function blackout(ms = 2000) {
-    document.body.classList.add("ss-panic");
-    shield.classList.add("active");
-    clearTimeout(timer);
-    timer = setTimeout(() => {
-      shield.classList.remove("active");
-      document.body.classList.remove("ss-panic");
-    }, ms);
+  function updateUI(isPlaying) {
+    if (isPlaying) {
+      btn.classList.add("playing");
+      icon.textContent = "🎶";
+      text.textContent = "Literature";
+    } else {
+      btn.classList.remove("playing");
+      icon.textContent = "🎵";
+      text.textContent = "Putar BGM";
+    }
   }
 
-  // Hanya aktif jika 3 jari atau lebih (scroll & refresh aman 100%)
-  document.addEventListener("touchstart", (e) => {
-    if (e.touches && e.touches.length >= 3) blackout(2200);
-  }, { passive: true });
-
-  // Blokir tombol screenshot / volume / printscreen
-  document.addEventListener("keydown", (e) => {
-    const k = e.key.toLowerCase();
-    if (
-      e.key === "PrintScreen" ||
-      k.includes("volume") ||
-      (e.metaKey && e.shiftKey) ||
-      (e.ctrlKey && (k === "s" || k === "p" || k === "u"))
-    ) {
-      e.preventDefault();
-      blackout(2500);
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText("jangan di screenshot yaaa").catch(()=>{});
-      }
+  btn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    if (audio.paused) {
+      audio.play().then(() => updateUI(true)).catch(() => {});
+    } else {
+      audio.pause();
+      updateUI(false);
     }
-  }, true);
+  });
 
-  document.addEventListener("dragstart", (e) => {
-    if (e.target && e.target.tagName === "IMG") e.preventDefault();
-  }, true);
+  function autoStart() {
+    if (audio.paused) {
+      audio.play().then(() => updateUI(true)).catch(() => {});
+    }
+    document.removeEventListener("click", autoStart);
+    document.removeEventListener("touchstart", autoStart);
+  }
+  document.addEventListener("click", autoStart, { once: true });
+  document.addEventListener("touchstart", autoStart, { once: true, passive: true });
 })();
 </script>
 </body></html>
