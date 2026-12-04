@@ -47,9 +47,7 @@ h1{font-size:1.45rem;color:var(--accent);margin-bottom:4px;letter-spacing:.5px}
   <div class="toolbar">
     <input type="text" id="searchInput" class="search-box" placeholder="🔍 Cari nomor (#001)...">
     <button class="tab-btn active" id="btnAll" onclick="setFilter('all')">Semua</button>
-    <button class="tab-btn" id="btnFav" onclick="setFilter('fav')">❤️ Favorit</button>
-        <button id="btnNormal" class="filter-btn active" onclick="setMode('normal')" style="margin-left:6px;background:#6c5ce7;color:#fff;border:none;padding:6px 12px;border-radius:8px;cursor:pointer;">Normal</button>
-        <button id="btnNsfw" class="filter-btn" onclick="bukaNsfw()" style="margin-left:4px;background:#2d3436;color:#fff;border:none;padding:6px 12px;border-radius:8px;cursor:pointer;">NSFW 🔒</button>
+    <button class="tab-btn" id="btnFav" onclick="setFilter('fav')">❤️ Favorit</button><button id="btnNormal" type="button" onclick="setKategori('normal')" style="margin-left:6px;background:#6c5ce7;color:#fff;border:none;padding:7px 13px;border-radius:8px;font-weight:600;cursor:pointer;position:relative;z-index:50;">Normal</button><button id="btnNsfw" type="button" onclick="bukaNsfw()" style="margin-left:4px;background:#2d3436;color:#fff;border:none;padding:7px 13px;border-radius:8px;font-weight:600;cursor:pointer;position:relative;z-index:50;">NSFW 🔒</button>
   </div>
   <div class="stats"><span id="totalCount"></span></div>
   <div class="grid" id="galleryGrid"></div>
@@ -72,7 +70,33 @@ const gridEl=document.getElementById("galleryGrid"),sentinel=document.getElement
 function saveFavs(){localStorage.setItem("elaina_favs",JSON.stringify(favs))}
 function toggleFav(id,e){if(e)e.stopPropagation();favs=favs.includes(id)?favs.filter(x=>x!==id):[...favs,id];saveFavs();if(filterMode==="fav")applyFilter();else{const btn=document.getElementById("fav-"+id);if(btn)btn.textContent=favs.includes(id)?"❤️":"🤍"}updateViewerFav()}
 function setFilter(m){filterMode=m;document.getElementById("btnAll").classList.toggle("active",m==="all");document.getElementById("btnFav").classList.toggle("active",m==="fav");applyFilter()}
-function applyFilter(){const kw=searchInput.value.toLowerCase();currentList=koleksi.filter(i=>(i.judul.toLowerCase().includes(kw)||i.nama.toLowerCase().includes(kw))&&(filterMode==="all"||favs.includes(i.id)));gridEl.innerHTML="";renderedCount=0;totalCount.innerHTML=`Menampilkan <b>${currentList.length}</b> foto`;renderNextBatch()}
+
+let kategoriMode = "normal";
+let nsfwUnlocked = false;
+function setKategori(mode) {
+  kategoriMode = mode;
+  const bN = document.getElementById("btnNormal");
+  const bS = document.getElementById("btnNsfw");
+  if (bN) bN.style.background = mode === "normal" ? "#6c5ce7" : "#2d3436";
+  if (bS) bS.style.background = mode === "nsfw" ? "#e84393" : "#2d3436";
+  applyFilter();
+}
+function bukaNsfw() {
+  if (nsfwUnlocked) {
+    setKategori("nsfw");
+    return;
+  }
+  const pw = prompt("Masukkan password untuk membuka folder NSFW:");
+  if (pw === "ELAINA ISTRIKU") {
+    nsfwUnlocked = true;
+    const bS = document.getElementById("btnNsfw");
+    if (bS) bS.textContent = "NSFW 🔓";
+    setKategori("nsfw");
+  } else if (pw !== null) {
+    alert("Password salah!");
+  }
+}
+function applyFilter(){const kw=searchInput.value.toLowerCase();currentList=koleksi.filter(i=>(kategoriMode==="nsfw" ? i.nsfw===true : !i.nsfw) && (i.judul.toLowerCase().includes(kw)||i.nama.toLowerCase().includes(kw))&&(filterMode==="all"||favs.includes(i.id)));gridEl.innerHTML="";renderedCount=0;totalCount.innerHTML=`Menampilkan <b>${currentList.length}</b> foto`;renderNextBatch()}
 function renderNextBatch(){if(renderedCount>=currentList.length){sentinel.textContent="";return}const frag=document.createDocumentFragment();const end=Math.min(renderedCount+BATCH_SIZE,currentList.length);for(let idx=renderedCount;idx<end;idx++){const item=currentList[idx];const isFav=favs.includes(item.id);const card=document.createElement("div");card.className="card";card.innerHTML=`<div class="thumb-box"><img src="${item.thumb}" loading="lazy" decoding="async"><button class="fav-btn" id="fav-${item.id}" onclick="toggleFav(${item.id},event)">${isFav?"❤️":"🤍"}</button></div><div class="card-footer"><div class="card-num">${item.judul}</div></div>`;card.onclick=()=>openViewer(idx,true);frag.appendChild(card)}gridEl.appendChild(frag);renderedCount=end;sentinel.textContent=renderedCount<currentList.length?`Memuat (${renderedCount}/${currentList.length})...`:""}
 const observer=new IntersectionObserver(entries=>{if(entries[0].isIntersecting)renderNextBatch()},{rootMargin:"400px"});
 observer.observe(sentinel);
